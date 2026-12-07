@@ -10,6 +10,11 @@ use crate::error::Error;
 /// `config.section_mut::<RichTextConfig>()`, or through the environment variables.
 #[derive(Debug, Clone, Section)]
 pub struct RichTextConfig {
+    /// The name of the [`Editor`](crate::Editor) that documents are edited with, `lexxy` by
+    /// default.
+    #[env("RICH_TEXT_EDITOR", default = "lexxy")]
+    pub editor: String,
+
     /// The tag of attachments in stored documents, `rich-text-attachment` by default.
     ///
     /// Lexxy has its own copy of this setting in JavaScript, so change both together.
@@ -36,6 +41,17 @@ impl RichTextConfig {
             Err(Error::InvalidAttachmentTag(tag.clone()))
         }
     }
+}
+
+/// Returns the tag of attachments in stored documents, for [editors](crate::Editor) that convert
+/// them.
+///
+/// # Panics
+///
+/// Panics outside of an application.
+#[must_use]
+pub fn attachment_tag() -> String {
+    laravel::config().section::<RichTextConfig>().attachment_tag.clone()
 }
 
 const FILE_CONTENT_TYPES: [&str; 7] = [

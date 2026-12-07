@@ -20,13 +20,16 @@
 mod attachment;
 mod config;
 mod content;
+pub mod editor;
 mod error;
 mod fragment;
 mod provider;
+mod registry;
 
 pub use crate::attachment::AttachmentAttributes;
-pub use crate::config::RichTextConfig;
+pub use crate::config::{RichTextConfig, attachment_tag};
 pub use crate::content::Content;
+pub use crate::editor::Editor;
 pub use crate::error::Error;
 pub use crate::fragment::{Element, Fragment, Replace};
 pub use crate::provider::RichTextServiceProvider;

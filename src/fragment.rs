@@ -129,6 +129,27 @@ impl Element<'_> {
         self.0.remove_attr(name);
     }
 
+    /// Returns the elements inside the element, or `None` when there's anything else but
+    /// whitespace.
+    pub(crate) fn only_elements(&self) -> Option<Vec<Self>> {
+        let mut elements = Vec::new();
+
+        for node in self.0.children() {
+            if node.is_element() {
+                elements.push(Self(node));
+            } else if !(node.is_text() && node.text().trim().is_empty()) {
+                return None;
+            }
+        }
+
+        Some(elements)
+    }
+
+    /// Removes every attribute from the element.
+    pub(crate) fn remove_attrs(&self) {
+        self.0.remove_all_attrs();
+    }
+
     /// Returns the text inside the element.
     #[must_use]
     pub fn text(&self) -> String {

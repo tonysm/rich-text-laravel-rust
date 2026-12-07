@@ -185,9 +185,11 @@ the framework's `FillValue`:
 
 1. Every registered editor's `to_canonical` runs, in registration order, with the built-in editors first. Trix turns
    `data-trix-attachment` figures into attachment tags. Lexxy submits them already.
-2. Attachments are minified. `content` is removed when the SGID verifies **and** its model is a registered attachable.
+2. `content` is stored as HTML, decoding the JSON string that Lexxy submits. The PHP package encodes whatever it
+   stored when it loads a document into Lexxy, so this is the format that survives a round trip through it.
+3. Attachments are minified. `content` is removed when the SGID verifies **and** its model is a registered attachable.
    Otherwise it's kept, because it may be all there is to render.
-3. Galleries are normalized to a bare `div`.
+4. Galleries are normalized to a bare `div`.
 
 Saving runs no queries: verifying an SGID only needs the app key. Nothing is sanitized on save, so a change to the
 allowlist applies to existing documents.
