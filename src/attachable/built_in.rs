@@ -3,6 +3,7 @@ use laravel::view::{Html, data, view};
 use super::{Attachable, RenderOptions};
 use crate::attachment::AttachmentAttributes;
 use crate::fragment::Fragment;
+use crate::markdown::{escape_link_text, escape_link_url};
 
 /// HTML that's attached to a document, kept in the attachment itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -39,6 +40,10 @@ impl Attachable for ContentAttachment {
 
     fn plain_text(&self, _: Option<&str>) -> String {
         Fragment::parse(&self.html).text()
+    }
+
+    fn markdown(&self, _: Option<&str>) -> String {
+        Fragment::parse(&self.html).to_markdown()
     }
 
     fn content_type(&self) -> std::borrow::Cow<'_, str> {
@@ -102,6 +107,12 @@ impl Attachable for RemoteImage {
         format!("[{}]", caption.unwrap_or("Image"))
     }
 
+    fn markdown(&self, caption: Option<&str>) -> String {
+        let text = escape_link_text(caption.unwrap_or("Image"));
+
+        format!("![{text}]({})", escape_link_url(&self.url))
+    }
+
     fn content_type(&self) -> std::borrow::Cow<'_, str> {
         self.content_type.as_str().into()
     }
@@ -155,6 +166,12 @@ impl Attachable for RemoteFile {
 
     fn plain_text(&self, caption: Option<&str>) -> String {
         format!("[{}]", caption.or(self.filename.as_deref()).unwrap_or("File"))
+    }
+
+    fn markdown(&self, caption: Option<&str>) -> String {
+        let text = escape_link_text(caption.or(self.filename.as_deref()).unwrap_or("File"));
+
+        format!("[{text}]({})", escape_link_url(&self.url))
     }
 
     fn content_type(&self) -> std::borrow::Cow<'_, str> {
