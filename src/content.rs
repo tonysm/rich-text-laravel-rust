@@ -1,10 +1,12 @@
 use laravel::model::FillValue;
 use laravel::prelude::Newtype;
 
-use crate::attachment::AttachmentAttributes;
+use crate::attachable::Attachable;
+use crate::attachment::{Attachment, AttachmentAttributes, AttachmentGallery};
 use crate::config::attachment_tag;
 use crate::fragment::{Element, Fragment, Replace};
 use crate::registry::Registry;
+use crate::resolve::{global_id, resolve};
 
 /// A rich text document, in the canonical format that's stored.
 ///
@@ -41,13 +43,13 @@ impl Content {
     pub fn new(html: &str) -> Self {
         let tag = attachment_tag();
         let config = laravel::config();
-        let fragment = config
-            .section::<Registry>()
+        let registry = config.section::<Registry>();
+        let fragment = registry
             .editors
             .iter()
             .fold(Fragment::parse(html), |fragment, editor| editor.to_canonical(fragment));
 
-        let fragment = normalize_attachments(fragment, &tag);
+        let fragment = normalize_attachments(fragment, &tag, registry);
         let fragment = normalize_galleries(fragment, &tag);
 
         Self(fragment.to_html())
@@ -100,15 +102,93 @@ impl Content {
 
         links
     }
+
+    /// Returns the document's attachments. Attached models are loaded with one query per model.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when loading the models fails.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of an application.
+    pub async fn attachments(&self) -> laravel::Result<Vec<Attachment>> {
+        let attributes = self
+            .fragment()
+            .find_all(&attachment_tag())
+            .iter()
+            .map(AttachmentAttributes::of)
+            .collect();
+
+        resolve(attributes).await
+    }
+
+    /// Returns what's attached to the document that's a `T`, such as the users it mentions.
+    ///
+    /// Something attached twice is returned twice.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when loading the models fails.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of an application.
+    pub async fn attachables_of<T: Attachable + Clone>(&self) -> laravel::Result<Vec<T>> {
+        let attachments = self.attachments().await?;
+
+        Ok(attachments
+            .iter()
+            .filter_map(Attachment::downcast_ref)
+            .cloned()
+            .collect())
+    }
+
+    /// Returns the document's galleries.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when loading the models fails.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of an application.
+    pub async fn galleries(&self) -> laravel::Result<Vec<AttachmentGallery>> {
+        let galleries: Vec<Vec<AttachmentAttributes>> = {
+            let tag = attachment_tag();
+
+            self.fragment()
+                .find_all("div")
+                .iter()
+                .filter(|element| is_gallery(element, &tag))
+                .filter_map(Element::only_elements)
+                .map(|attachments| attachments.iter().map(AttachmentAttributes::of).collect())
+                .collect()
+        };
+
+        let sizes: Vec<usize> = galleries.iter().map(Vec::len).collect();
+        let mut attachments = resolve(galleries.into_iter().flatten().collect()).await?.into_iter();
+
+        Ok(sizes
+            .into_iter()
+            .map(|size| AttachmentGallery {
+                attachments: attachments.by_ref().take(size).collect(),
+            })
+            .collect())
+    }
 }
 
-/// Stores the `content` of attachments as HTML, which Lexxy submits as a JSON string.
-fn normalize_attachments(fragment: Fragment, tag: &str) -> Fragment {
+/// Stores the `content` of attachments as HTML, which Lexxy submits as a JSON string, and drops it
+/// from attachments of models, which render themselves.
+fn normalize_attachments(fragment: Fragment, tag: &str, registry: &Registry) -> Fragment {
     fragment.replace(tag, |attachment| {
         if attachment.attr("content").is_some() {
-            match AttachmentAttributes::of(attachment).content() {
-                Some(html) => attachment.set_attr("content", &html),
-                None => attachment.remove_attr("content"),
+            let attributes = AttachmentAttributes::of(attachment);
+            let is_model = global_id(&attributes).is_some_and(|gid| registry.model(&gid).is_some());
+
+            match attributes.content() {
+                Some(html) if !is_model => attachment.set_attr("content", &html),
+                _ => attachment.remove_attr("content"),
             }
         }
 

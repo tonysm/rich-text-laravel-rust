@@ -1,0 +1,6 @@
+<figure class="not-prose attachment attachment--preview attachment--{{ extension }}"{% if in_gallery %} data-trix-attributes='{"presentation":"gallery"}'{% endif %}>
+    <img src="{{ url }}"{% if width %} width="{{ width }}"{% endif %}{% if height %} height="{{ height }}"{% endif %}>
+    {%- if caption %}
+    <figcaption class="attachment__caption">{{ caption }}</figcaption>
+    {%- endif %}
+</figure>

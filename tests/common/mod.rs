@@ -11,6 +11,7 @@ pub fn configure() -> ApplicationBuilder {
         .with_migrations(migrations())
         .refresh_database()
         .with_providers(|providers| {
+            providers.add(globalid::GlobalIdServiceProvider);
             providers.add(RichTextServiceProvider::new());
         })
 }

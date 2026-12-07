@@ -11,12 +11,14 @@
 //!
 //! Application::configure()
 //!     .with_providers(|providers| {
+//!         providers.add(globalid::GlobalIdServiceProvider);
 //!         providers.add(RichTextServiceProvider::new());
 //!     });
 //! ```
 
 #![warn(missing_docs)]
 
+pub mod attachable;
 mod attachment;
 mod config;
 mod content;
@@ -25,8 +27,10 @@ mod error;
 mod fragment;
 mod provider;
 mod registry;
+mod resolve;
 
-pub use crate::attachment::AttachmentAttributes;
+pub use crate::attachable::{Attachable, AttachableModel, FromAttachment, RenderOptions};
+pub use crate::attachment::{Attachment, AttachmentAttributes, AttachmentGallery};
 pub use crate::config::{RichTextConfig, attachment_tag};
 pub use crate::content::Content;
 pub use crate::editor::Editor;
