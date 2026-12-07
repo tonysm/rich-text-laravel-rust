@@ -1,7 +1,9 @@
+use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::Arc;
 
 use globalid::{GlobalIdServiceProvider, Locate};
+use laravel::config::app::Environment;
 use laravel::config::{Config, Env};
 use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
@@ -10,6 +12,7 @@ use crate::attachable::{Attachable, FromAttachment};
 use crate::config::RichTextConfig;
 use crate::editor::Editor;
 use crate::encryption::Cipher;
+use crate::install::Install;
 use crate::registry::{Custom, Model, Registry};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -108,6 +111,25 @@ impl ServiceProvider for RichTextServiceProvider {
         GlobalIdServiceProvider.register(app);
 
         app.views().namespace("rich-text", laravel::embed!("resources/views"));
+
+        app.routing().assets("rich-text", laravel::embed!("resources/assets"));
+
+        // An editor that isn't registered is reported by `boot`...
+        let config = app.config();
+        let editor = config.section::<RichTextConfig>().editor.clone();
+        let input_view = config
+            .section::<Registry>()
+            .editor(&editor)
+            .map(|editor| editor.input_view().to_owned())
+            .ok();
+        app.views().share(
+            "rich_text",
+            BTreeMap::from([("editor", Some(editor)), ("input_view", input_view)]),
+        );
+
+        if matches!(app.config().app.env, Environment::Local | Environment::Testing) {
+            app.commands().add::<Install>();
+        }
 
         if !self.without_migrations {
             app.migrations().add(migrations());

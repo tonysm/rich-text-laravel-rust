@@ -27,6 +27,7 @@ pub mod editor;
 mod encryption;
 mod error;
 mod fragment;
+mod install;
 pub mod markdown;
 mod models;
 mod plain_text;

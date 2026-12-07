@@ -1,0 +1,4 @@
+{% from "rich-text::components" import rich_text_input, rich_text_styles %}
+{{ rich_text_styles(theme=theme) }}
+{{ rich_text_input(id="post_body", name="body", value=value, attrs={"placeholder": "Hi", "class": "big"}) }}
+{% call rich_text_input(id="with_slot") %}<lexxy-prompt trigger="@"></lexxy-prompt>{% endcall %}
