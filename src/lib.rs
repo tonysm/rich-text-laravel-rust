@@ -2,5 +2,31 @@
 //!
 //! Rich text for [Laravel Rust](https://laravel.com/rust), with the Lexxy and Trix editors. It's
 //! the Rust port of [Rich Text Laravel](https://github.com/tonysm/rich-text-laravel).
+//!
+//! Install the package by registering its service provider in `src/app.rs`:
+//!
+//! ```no_run
+//! use laravel::Application;
+//! use rich_text::RichTextServiceProvider;
+//!
+//! Application::configure()
+//!     .with_providers(|providers| {
+//!         providers.add(RichTextServiceProvider::new());
+//!     });
+//! ```
 
 #![warn(missing_docs)]
+
+mod attachment;
+mod config;
+mod content;
+mod error;
+mod fragment;
+mod provider;
+
+pub use crate::attachment::AttachmentAttributes;
+pub use crate::config::RichTextConfig;
+pub use crate::content::Content;
+pub use crate::error::Error;
+pub use crate::fragment::{Element, Fragment, Replace};
+pub use crate::provider::RichTextServiceProvider;

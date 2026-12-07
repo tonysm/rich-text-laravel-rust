@@ -1,0 +1,163 @@
+//! Parsed HTML. The parser stays private to this module.
+
+use std::fmt;
+
+use dom_query::{Document, NodeRef};
+
+/// A piece of parsed HTML, which editors turn into the format that's stored and back.
+///
+/// ```
+/// use rich_text::{Fragment, Replace};
+///
+/// let fragment = Fragment::parse("<h1>Hi</h1><p>there</p>")
+///     .replace("h1", |heading| Replace::Html(format!("<h2>{}</h2>", heading.inner_html())));
+///
+/// assert_eq!(fragment.to_html(), "<h2>Hi</h2><p>there</p>");
+/// ```
+#[derive(Clone)]
+pub struct Fragment(Document);
+
+impl Fragment {
+    /// Parses some HTML the way a browser does, so any text is valid.
+    #[must_use]
+    pub fn parse(html: &str) -> Self {
+        Self(Document::fragment(html))
+    }
+
+    /// Returns the fragment's HTML.
+    #[must_use]
+    pub fn to_html(&self) -> String {
+        self.0.html_root().inner_html().to_string()
+    }
+
+    /// Returns the elements that match a CSS selector, in document order.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the selector isn't valid.
+    #[must_use]
+    pub fn find_all(&self, selector: &str) -> Vec<Element<'_>> {
+        self.0.select(selector).nodes().iter().copied().map(Element).collect()
+    }
+
+    /// Replaces each element that matches a CSS selector with what `with` returns for it.
+    ///
+    /// An element inside one that was replaced isn't visited.
+    ///
+    /// # Panics
+    ///
+    /// Panics when the selector isn't valid.
+    #[must_use]
+    pub fn replace(self, selector: &str, mut with: impl FnMut(&Element<'_>) -> Replace) -> Self {
+        let mut replaced = Vec::new();
+
+        for element in self.find_all(selector) {
+            if element
+                .0
+                .ancestors(None)
+                .iter()
+                .any(|parent| replaced.contains(&parent.id))
+            {
+                continue;
+            }
+
+            match with(&element) {
+                Replace::Keep => continue,
+                Replace::Html(html) => element.0.before_html(html),
+                Replace::Text(text) => element.0.before_html(escape(&text)),
+            }
+
+            element.0.remove_from_parent();
+            replaced.push(element.0.id);
+        }
+
+        self
+    }
+}
+
+impl fmt::Debug for Fragment {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_tuple("Fragment").field(&self.to_html()).finish()
+    }
+}
+
+/// What [`Fragment::replace`] does with an element.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Replace {
+    /// Leaves the element in place, with any changes made to its attributes.
+    Keep,
+    /// Puts HTML in the element's place.
+    Html(String),
+    /// Puts text in the element's place.
+    Text(String),
+}
+
+/// An element of a [`Fragment`].
+#[derive(Clone, Copy)]
+pub struct Element<'a>(NodeRef<'a>);
+
+impl Element<'_> {
+    /// Returns the tag's name in lowercase.
+    #[must_use]
+    pub fn name(&self) -> String {
+        self.0.node_name().map(|name| name.to_string()).unwrap_or_default()
+    }
+
+    /// Returns the value of an attribute.
+    #[must_use]
+    pub fn attr(&self, name: &str) -> Option<String> {
+        self.0.attr(name).map(|value| value.to_string())
+    }
+
+    /// Returns every attribute's name and value.
+    #[must_use]
+    pub fn attrs(&self) -> Vec<(String, String)> {
+        self.0
+            .attrs()
+            .into_iter()
+            .map(|attribute| (attribute.name.local.to_string(), attribute.value.to_string()))
+            .collect()
+    }
+
+    /// Sets an attribute in the fragment.
+    pub fn set_attr(&self, name: &str, value: &str) {
+        self.0.set_attr(name, value);
+    }
+
+    /// Removes an attribute from the fragment.
+    pub fn remove_attr(&self, name: &str) {
+        self.0.remove_attr(name);
+    }
+
+    /// Returns the text inside the element.
+    #[must_use]
+    pub fn text(&self) -> String {
+        self.0.text().to_string()
+    }
+
+    /// Returns the HTML inside the element.
+    #[must_use]
+    pub fn inner_html(&self) -> String {
+        self.0.inner_html().to_string()
+    }
+
+    /// Returns the HTML of the element.
+    #[must_use]
+    pub fn to_html(&self) -> String {
+        self.0.html().to_string()
+    }
+}
+
+impl fmt::Debug for Element<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.debug_tuple("Element").field(&self.to_html()).finish()
+    }
+}
+
+/// Escapes text for HTML content and double-quoted attributes.
+pub(crate) fn escape(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
