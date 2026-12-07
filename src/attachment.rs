@@ -1,0 +1,79 @@
+use crate::fragment::{Element, escape};
+
+/// The attributes of an attachment in a stored document.
+///
+/// ```
+/// use rich_text::AttachmentAttributes;
+///
+/// let attributes = AttachmentAttributes::new()
+///     .with("content-type", "image/png")
+///     .with("url", "https://example.com/cat.png");
+///
+/// assert_eq!(attributes.get("content-type"), Some("image/png"));
+/// assert_eq!(
+///     attributes.to_html("rich-text-attachment"),
+///     r#"<rich-text-attachment content-type="image/png" url="https://example.com/cat.png"></rich-text-attachment>"#,
+/// );
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AttachmentAttributes(Vec<(String, String)>);
+
+impl AttachmentAttributes {
+    /// Creates an empty set of attributes.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Returns the attributes of an element.
+    #[must_use]
+    pub fn of(element: &Element<'_>) -> Self {
+        Self(element.attrs())
+    }
+
+    /// Sets an attribute. Its name must be a valid attribute name, since it isn't escaped.
+    #[must_use]
+    pub fn with(mut self, name: &str, value: impl Into<String>) -> Self {
+        let value = value.into();
+
+        match self.0.iter_mut().find(|(existing, _)| existing == name) {
+            Some((_, existing)) => *existing = value,
+            None => self.0.push((name.to_owned(), value)),
+        }
+
+        self
+    }
+
+    /// Returns an attribute, or `None` when it's missing or empty.
+    #[must_use]
+    pub fn get(&self, name: &str) -> Option<&str> {
+        self.0
+            .iter()
+            .find(|(existing, _)| existing == name)
+            .map(|(_, value)| value.as_str())
+            .filter(|value| !value.is_empty())
+    }
+
+    /// Returns the HTML in the `content` attribute, or `None` when it's blank.
+    ///
+    /// Trix stores the HTML as it is and Lexxy stores it as a JSON string. This reads both.
+    #[must_use]
+    pub fn content(&self) -> Option<String> {
+        let content = self.get("content")?;
+        let html = serde_json::from_str::<String>(content).unwrap_or_else(|_| content.to_owned());
+
+        Some(html.trim().to_owned()).filter(|html| !html.is_empty())
+    }
+
+    /// Returns the HTML of an attachment with these attributes.
+    #[must_use]
+    pub fn to_html(&self, tag: &str) -> String {
+        let attributes: String = self
+            .0
+            .iter()
+            .flat_map(|(name, value)| [" ".to_owned(), name.clone(), format!("=\"{}\"", escape(value))])
+            .collect();
+
+        format!("<{tag}{attributes}></{tag}>")
+    }
+}
