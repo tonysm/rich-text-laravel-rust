@@ -7,6 +7,7 @@ use globalid::{GlobalId, Locate};
 use crate::attachable::{Attachable, FromAttachment};
 use crate::attachment::AttachmentAttributes;
 use crate::editor::{Editor, Lexxy, Trix};
+use crate::encryption::{AppKey, Cipher};
 use crate::error::Error;
 use crate::sanitize::Customize;
 
@@ -20,6 +21,7 @@ pub(crate) struct Registry {
     pub(crate) models: Vec<Model>,
     pub(crate) custom: Vec<Custom>,
     pub(crate) sanitizer: Option<Customize>,
+    pub(crate) cipher: Arc<dyn Cipher>,
 }
 
 impl Registry {
@@ -52,6 +54,7 @@ impl Default for Registry {
             models: Vec::new(),
             custom: Vec::new(),
             sanitizer: None,
+            cipher: Arc::new(AppKey),
         }
     }
 }

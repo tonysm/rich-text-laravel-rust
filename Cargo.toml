@@ -20,10 +20,12 @@ features = ["laravel-rust/database-sqlite"]
 name = "rich_text"
 
 [workspace]
+members = ["macros"]
 
 [dependencies]
 laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
 globalid-laravel = "0.1"
+rich-text-laravel-macros = { path = "macros", version = "=0.1.0" }
 ammonia = "4.2"
 dom_query = { version = "0.30", default-features = false, features = ["atomic"] }
 serde_json = { version = "1", features = ["preserve_order"] }

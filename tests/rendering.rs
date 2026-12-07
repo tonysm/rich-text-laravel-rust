@@ -1,6 +1,6 @@
 mod common;
 
-use common::configure;
+use common::configure_with;
 use laravel::Application;
 use laravel::model::{create, model};
 use laravel::view::Html;
@@ -26,30 +26,18 @@ fn provider() -> RichTextServiceProvider {
 }
 
 fn create() -> Application {
-    configure()
-        .with_providers(|providers| {
-            providers.add(provider());
-        })
-        .create()
+    configure_with(provider()).create()
 }
 
 fn with_trix() -> Application {
-    configure()
-        .with_providers(|providers| {
-            providers.add(provider());
-        })
-        .with_env("RICH_TEXT_EDITOR", "trix")
-        .create()
+    configure_with(provider()).with_env("RICH_TEXT_EDITOR", "trix").create()
 }
 
 fn with_video() -> Application {
-    configure()
-        .with_providers(|providers| {
-            providers.add(provider().sanitize_using(|builder| {
-                builder.tags(["video"].into()).add_tag_attributes("video", ["src"]);
-            }));
-        })
-        .create()
+    configure_with(provider().sanitize_using(|builder| {
+        builder.tags(["video"].into()).add_tag_attributes("video", ["src"]);
+    }))
+    .create()
 }
 
 async fn render(html: &str) -> String {
