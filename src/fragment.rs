@@ -5,6 +5,8 @@ use std::fmt;
 
 use dom_query::{Document, NodeRef};
 
+use crate::{markdown, plain_text};
+
 /// A piece of parsed HTML, which editors turn into the format that's stored and back.
 ///
 /// ```
@@ -35,6 +37,18 @@ impl Fragment {
     #[must_use]
     pub fn text(&self) -> String {
         self.0.html_root().text().to_string()
+    }
+
+    /// Returns the fragment as plain text.
+    #[must_use]
+    pub fn to_plain_text(&self) -> String {
+        plain_text::convert(&Element(self.0.html_root()))
+    }
+
+    /// Returns the fragment as Markdown.
+    #[must_use]
+    pub fn to_markdown(&self) -> String {
+        markdown::convert(&Element(self.0.html_root()))
     }
 
     /// Returns the elements that match a CSS selector, in document order.
@@ -111,9 +125,39 @@ pub enum Replace {
     Text(String),
 }
 
+/// How deep a document is converted. Text that's deeper loses its formatting, rather than overflowing
+/// the stack.
+pub(crate) const MAX_DEPTH: usize = 128;
+
+/// What's inside of an element.
+pub(crate) enum Node<'a> {
+    Text(String),
+    Element(Element<'a>),
+    Other,
+}
+
 /// An element of a [`Fragment`].
 #[derive(Clone, Copy)]
 pub struct Element<'a>(NodeRef<'a>);
+
+impl<'a> Element<'a> {
+    /// Returns what's inside of the element.
+    pub(crate) fn children(&self) -> Vec<Node<'a>> {
+        self.0
+            .children()
+            .into_iter()
+            .map(|node| {
+                if node.is_text() {
+                    Node::Text(node.text().to_string())
+                } else if node.is_element() {
+                    Node::Element(Element(node))
+                } else {
+                    Node::Other
+                }
+            })
+            .collect()
+    }
+}
 
 impl Element<'_> {
     /// Returns the tag's name in lowercase.
@@ -162,6 +206,19 @@ impl Element<'_> {
         }
 
         Some(elements)
+    }
+
+    /// Returns the tag's name of the element that this one is in.
+    pub(crate) fn parent_name(&self) -> String {
+        self.0.parent().map(|parent| Element(parent).name()).unwrap_or_default()
+    }
+
+    /// Returns whether one of the closest elements around this one has one of the names.
+    pub(crate) fn is_inside(&self, names: &[&str]) -> bool {
+        self.0
+            .ancestors(Some(4))
+            .into_iter()
+            .any(|ancestor| names.contains(&&*Element(ancestor).name()))
     }
 
     /// Removes every attribute from the element.

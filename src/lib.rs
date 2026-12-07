@@ -26,6 +26,8 @@ mod content;
 pub mod editor;
 mod error;
 mod fragment;
+pub mod markdown;
+mod plain_text;
 mod provider;
 mod registry;
 mod render;

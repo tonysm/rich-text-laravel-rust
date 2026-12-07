@@ -335,6 +335,13 @@ Both resolve the attachables, replace each with its `plain_text` or `markdown`, 
 of `PlainTextConversion` and `MarkdownConversion`, and the PHP test suites for both are the specification, including
 Markdown's escaping of link text and URLs.
 
+Both sanitize first ([§9](#9-sanitization)), so they contain what readers see. They differ from PHP where PHP has bugs:
+
+- Plain text decodes entities (`&`, not `&amp;`), numbers ordered lists by their items, and quotes quotes of many
+  paragraphs.
+- Markdown doesn't skip a number after a nested list, or turn blank bold text into `****`.
+- Elements nested deeper than 128 levels lose their formatting, because a stack overflow aborts the process.
+
 ---
 
 ## 11. Models

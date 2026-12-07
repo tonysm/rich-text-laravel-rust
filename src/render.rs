@@ -94,6 +94,54 @@ impl Content {
         Ok(editor.to_editable(fragment).to_html())
     }
 
+    /// Converts the document to plain text, such as for a search index or a notification.
+    ///
+    /// It isn't HTML: text like `<b>` is as its author typed it. Escape it to show it in a page, as
+    /// views do.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when loading an attachment fails.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of an application.
+    pub async fn to_plain_text(&self) -> laravel::Result<String> {
+        let fragment = self
+            .replace_attachments(|attachment| attachment.attachable().plain_text(attachment.caption()))
+            .await?;
+
+        Ok(fragment.to_plain_text())
+    }
+
+    /// Converts the document to Markdown.
+    ///
+    /// Text like `<b>` is as its author typed it, and Markdown allows HTML. Sanitize what you render
+    /// the Markdown to.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when loading an attachment fails.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of an application.
+    pub async fn to_markdown(&self) -> laravel::Result<String> {
+        let fragment = self
+            .replace_attachments(|attachment| attachment.attachable().markdown(attachment.caption()))
+            .await?;
+
+        Ok(fragment.to_markdown())
+    }
+
+    async fn replace_attachments(&self, text: impl Fn(&Attachment) -> String) -> laravel::Result<Fragment> {
+        let (fragment, attachments) = load(self.sanitized()).await?;
+
+        Ok(fragment.replace(&attachment_tag(), |element| {
+            take_attachment(element, &attachments).map_or(Replace::Keep, |attachment| Replace::Text(text(attachment)))
+        }))
+    }
+
     fn sanitized(&self) -> Fragment {
         sanitize(
             self.as_str(),
