@@ -1,3 +1,8 @@
+use std::any::Any;
+use std::fmt;
+use std::sync::Arc;
+
+use crate::attachable::Attachable;
 use crate::fragment::{Element, escape};
 
 /// The attributes that editors may set on an attachment.
@@ -97,5 +102,62 @@ impl AttachmentAttributes {
             .collect();
 
         format!("<{tag}{attributes}></{tag}>")
+    }
+}
+
+/// An attachment of a document, with what's attached.
+#[derive(Clone)]
+pub struct Attachment {
+    pub(crate) attributes: AttachmentAttributes,
+    pub(crate) attachable: Arc<dyn Attachable>,
+}
+
+impl Attachment {
+    /// Returns the attributes in the document.
+    #[must_use]
+    pub fn attributes(&self) -> &AttachmentAttributes {
+        &self.attributes
+    }
+
+    /// Returns the caption that was written in the document.
+    #[must_use]
+    pub fn caption(&self) -> Option<&str> {
+        self.attributes.get("caption")
+    }
+
+    /// Returns what's attached.
+    #[must_use]
+    pub fn attachable(&self) -> &dyn Attachable {
+        &*self.attachable
+    }
+
+    /// Returns what's attached when it's a `T`, such as a model or a
+    /// [`RemoteImage`](crate::attachable::RemoteImage).
+    #[must_use]
+    pub fn downcast_ref<T: Attachable>(&self) -> Option<&T> {
+        (&*self.attachable as &dyn Any).downcast_ref()
+    }
+}
+
+impl fmt::Debug for Attachment {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("Attachment")
+            .field("attributes", &self.attributes)
+            .finish_non_exhaustive()
+    }
+}
+
+/// Attachments that are presented together.
+#[derive(Debug, Clone)]
+pub struct AttachmentGallery {
+    pub(crate) attachments: Vec<Attachment>,
+}
+
+impl AttachmentGallery {
+    /// Returns the gallery's attachments.
+    #[must_use]
+    pub fn attachments(&self) -> &[Attachment] {
+        &self.attachments
     }
 }

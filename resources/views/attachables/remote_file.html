@@ -1,0 +1,15 @@
+<figure class="not-prose attachment attachment--file attachment--{{ extension }}">
+    <figcaption class="attachment__caption">
+        {%- if caption %}
+        {{ caption }}
+        {%- else %}
+        {%- if filename %}
+        <span class="attachment__name">{{ filename }}</span>
+        {%- endif %}
+        {%- if filesize %}
+        <span class="attachment__size">{{ filesize }}</span>
+        {%- endif %}
+        <span class="attachment__download"><a class="!underline" href="{{ url }}">Download</a></span>
+        {%- endif %}
+    </figcaption>
+</figure>

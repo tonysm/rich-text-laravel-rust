@@ -30,6 +30,12 @@ impl Fragment {
         self.0.html_root().inner_html().to_string()
     }
 
+    /// Returns the fragment's text.
+    #[must_use]
+    pub fn text(&self) -> String {
+        self.0.html_root().text().to_string()
+    }
+
     /// Returns the elements that match a CSS selector, in document order.
     ///
     /// # Panics

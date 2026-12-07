@@ -1,13 +1,15 @@
 use std::fmt;
 use std::sync::Arc;
 
+use globalid::Locate;
 use laravel::config::{Config, Env};
-use laravel::container::Container;
+use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
 
+use crate::attachable::{Attachable, FromAttachment};
 use crate::config::RichTextConfig;
 use crate::editor::Editor;
-use crate::registry::Registry;
+use crate::registry::{Custom, Model, Registry};
 
 /// Registers rich text with a Laravel application.
 ///
@@ -17,6 +19,7 @@ use crate::registry::Registry;
 ///
 /// Application::configure()
 ///     .with_providers(|providers| {
+///         providers.add(globalid::GlobalIdServiceProvider);
 ///         providers.add(RichTextServiceProvider::new());
 ///     });
 /// ```
@@ -34,6 +37,21 @@ impl RichTextServiceProvider {
         Self::default()
     }
 
+    /// Registers a model that can be attached to documents.
+    #[must_use]
+    pub fn attachable<T: Attachable + Locate>(mut self) -> Self {
+        self.registry.models.push(Model::of::<T>());
+        self
+    }
+
+    /// Registers something else that can be attached to documents, which is built from its
+    /// attachment's attributes.
+    #[must_use]
+    pub fn custom_attachable<T: FromAttachment>(mut self) -> Self {
+        self.registry.custom.push(Custom::of::<T>());
+        self
+    }
+
     /// Registers an editor. `RICH_TEXT_EDITOR` picks the one to use by its name.
     #[must_use]
     pub fn editor(mut self, editor: impl Editor) -> Self {
@@ -46,6 +64,10 @@ impl ServiceProvider for RichTextServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
         config.set(self.registry.clone());
+    }
+
+    fn register(&self, app: &mut Registrar) {
+        app.views().namespace("rich-text", laravel::embed!("resources/views"));
     }
 
     async fn boot(&self, app: &Container) -> laravel::Result<()> {
