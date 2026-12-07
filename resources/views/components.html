@@ -1,0 +1,15 @@
+{#- The editor that's configured, for a form. `value` is what `Content::to_editor_html` returns. -#}
+{% macro rich_text_input(id, name=none, value="", attrs={}) -%}
+{%- set slot = caller() if caller is defined else "" -%}
+{%- include rich_text.input_view -%}
+{%- endmacro %}
+
+{#- The styles of the editor that's configured, for the page's head. -#}
+{% macro rich_text_styles(theme=none) -%}
+{%- if rich_text.editor in ["lexxy", "trix"] -%}
+<link rel="stylesheet" href="{{ vendor_asset("rich-text", rich_text.editor ~ ".css") }}">
+{%- if theme == "daisyui" %}
+<link rel="stylesheet" href="{{ vendor_asset("rich-text", rich_text.editor ~ "-daisyui.css") }}">
+{%- endif -%}
+{%- endif -%}
+{%- endmacro %}

@@ -461,7 +461,13 @@ A MiniJinja macro that renders the configured editor's `input_view`:
 
 The value is `to_editor_html().await?`, passed by the handler. Inertia applications pass the same strings as props.
 
+`attrs` adds attributes to the editor's element, and a `call` block puts elements inside of Lexxy's, such as prompts.
+
 ### 13.2 Styles
+
+```html
+{{ rich_text_styles(theme="daisyui") }}
+```
 
 The attachment and daisyUI styles for each editor are embedded in the crate and linked with `vendor_asset`, so upgrading
 the crate updates them. The editors' own CSS comes from their npm packages.
@@ -469,10 +475,12 @@ the crate updates them. The editors' own CSS comes from their npm packages.
 ### 13.3 `rich-text:install`
 
 - Adds the npm package of the chosen editor (`@37signals/lexxy` or `trix`)
-- Writes `resources/js/libs/{editor}`, which imports the editor and its CSS, and for Lexxy sets `attachmentTagName` to
+- Writes `resources/js/libs/{editor}.js`, which imports the editor and its CSS, and for Lexxy sets `attachmentTagName` to
   the configured tag
 - Imports that file from the app's entry point
-- Sets `RICH_TEXT_EDITOR` when the editor isn't the default
+- Sets `RICH_TEXT_EDITOR` in `.env` and `.env.example` when the editor isn't the configured one
+
+The script is JavaScript in TypeScript applications too, because neither editor ships types.
 
 It's safe to run twice, doesn't replace files without `--force`, and is only registered in the `local` and `testing`
 environments. It follows `stimulus:install`.
