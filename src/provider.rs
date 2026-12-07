@@ -54,6 +54,21 @@ impl RichTextServiceProvider {
         self
     }
 
+    /// Changes the HTML that's allowed in documents when they're rendered.
+    ///
+    /// ```no_run
+    /// use rich_text::RichTextServiceProvider;
+    ///
+    /// let provider = RichTextServiceProvider::new().sanitize_using(|builder| {
+    ///     builder.add_tags(["video"]).add_tag_attributes("video", ["src", "controls"]);
+    /// });
+    /// ```
+    #[must_use]
+    pub fn sanitize_using(mut self, customize: impl Fn(&mut ammonia::Builder<'_>) + Send + Sync + 'static) -> Self {
+        self.registry.sanitizer = Some(Arc::new(customize));
+        self
+    }
+
     /// Registers an editor. `RICH_TEXT_EDITOR` picks the one to use by its name.
     #[must_use]
     pub fn editor(mut self, editor: impl Editor) -> Self {

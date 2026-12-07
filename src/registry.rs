@@ -8,6 +8,7 @@ use crate::attachable::{Attachable, FromAttachment};
 use crate::attachment::AttachmentAttributes;
 use crate::editor::{Editor, Lexxy, Trix};
 use crate::error::Error;
+use crate::sanitize::Customize;
 
 /// What was registered on the service provider.
 ///
@@ -18,6 +19,7 @@ pub(crate) struct Registry {
     pub(crate) editors: Vec<Arc<dyn Editor>>,
     pub(crate) models: Vec<Model>,
     pub(crate) custom: Vec<Custom>,
+    pub(crate) sanitizer: Option<Customize>,
 }
 
 impl Registry {
@@ -49,6 +51,7 @@ impl Default for Registry {
             editors: vec![Arc::new(Lexxy), Arc::new(Trix)],
             models: Vec::new(),
             custom: Vec::new(),
+            sanitizer: None,
         }
     }
 }
