@@ -2,5 +2,30 @@
 name = "rich-text-laravel"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.99"
+description = "Rich text for Laravel Rust: Lexxy and Trix content, with attachments"
+license = "MIT"
+repository = "https://github.com/tonysm/rich-text-laravel-rust"
+readme = "README.md"
+exclude = [".github"]
+keywords = ["rich-text", "laravel", "lexxy", "trix", "wysiwyg"]
+categories = ["web-programming", "text-processing"]
+
+# laravel-rust's `database` feature needs a driver, which applications pick.
+[package.metadata.docs.rs]
+features = ["laravel-rust/database-sqlite"]
+
+# Code writes `use rich_text::…`, whatever the package is called.
+[lib]
+name = "rich_text"
+
+[workspace]
 
 [dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
+
+[dev-dependencies]
+laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
