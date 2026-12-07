@@ -6,7 +6,7 @@ use crate::attachable::Attachable;
 use crate::fragment::{Element, escape};
 
 /// The attributes that editors may set on an attachment.
-pub(crate) const ATTRIBUTES: [&str; 12] = [
+pub(crate) const ATTRIBUTES: [&str; 13] = [
     "sgid",
     "content-type",
     "url",
@@ -17,6 +17,7 @@ pub(crate) const ATTRIBUTES: [&str; 12] = [
     "height",
     "previewable",
     "presentation",
+    "alt",
     "caption",
     "content",
 ];

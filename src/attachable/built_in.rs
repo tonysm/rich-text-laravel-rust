@@ -67,6 +67,8 @@ pub struct RemoteImage {
     pub filename: Option<String>,
     /// The file's size in bytes.
     pub filesize: Option<u64>,
+    /// The text that describes the image to who can't see it.
+    pub alt: Option<String>,
     /// The caption.
     pub caption: Option<String>,
 }
@@ -82,6 +84,7 @@ impl RemoteImage {
             height: get("height"),
             filename: get("filename"),
             filesize: attributes.get("filesize").and_then(|size| size.parse().ok()),
+            alt: get("alt"),
             caption: get("caption"),
         })
     }
@@ -95,6 +98,7 @@ impl Attachable for RemoteImage {
                 url => self.url,
                 width => self.width,
                 height => self.height,
+                alt => self.alt,
                 caption => self.caption,
                 extension => extension(&self.url),
                 in_gallery => options.in_gallery,
@@ -104,11 +108,11 @@ impl Attachable for RemoteImage {
     }
 
     fn plain_text(&self, caption: Option<&str>) -> String {
-        format!("[{}]", caption.unwrap_or("Image"))
+        format!("[{}]", caption.or(self.alt.as_deref()).unwrap_or("Image"))
     }
 
     fn markdown(&self, caption: Option<&str>) -> String {
-        let text = escape_link_text(caption.unwrap_or("Image"));
+        let text = escape_link_text(caption.or(self.alt.as_deref()).unwrap_or("Image"));
 
         format!("![{text}]({})", escape_link_url(&self.url))
     }
