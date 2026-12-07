@@ -8,4 +8,13 @@ pub enum Error {
          have lowercase letters, digits and hyphens."
     )]
     InvalidAttachmentTag(String),
+
+    /// The configured editor isn't registered.
+    #[error("The rich text editor \"{name}\" isn't registered. The registered editors are: {registered}.")]
+    UnknownEditor {
+        /// The configured name.
+        name: String,
+        /// The names of the registered editors.
+        registered: String,
+    },
 }

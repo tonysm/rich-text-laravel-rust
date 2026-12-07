@@ -1,5 +1,21 @@
 use crate::fragment::{Element, escape};
 
+/// The attributes that editors may set on an attachment.
+pub(crate) const ATTRIBUTES: [&str; 12] = [
+    "sgid",
+    "content-type",
+    "url",
+    "href",
+    "filename",
+    "filesize",
+    "width",
+    "height",
+    "previewable",
+    "presentation",
+    "caption",
+    "content",
+];
+
 /// The attributes of an attachment in a stored document.
 ///
 /// ```
@@ -52,6 +68,12 @@ impl AttachmentAttributes {
             .find(|(existing, _)| existing == name)
             .map(|(_, value)| value.as_str())
             .filter(|value| !value.is_empty())
+    }
+
+    /// Returns whether there are no attributes.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
     }
 
     /// Returns the HTML in the `content` attribute, or `None` when it's blank.
