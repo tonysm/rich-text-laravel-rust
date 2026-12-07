@@ -382,7 +382,7 @@ let posts = Post::query().with(Post::body).get().await?;
 For each `#[rich_text]` field, the macro also generates:
 
 ```rust
-post.update_body(&html).await?;   // creates or updates the row, and touches posts.updated_at if there is one
+post.update_body(&html).await?;   // creates or updates the row, touches posts.updated_at if there is one, and loads post.body
 ```
 
 Deleting a model leaves its `rich_texts` rows, as in PHP.

@@ -9,7 +9,10 @@ use laravel::foundation::ServiceProvider;
 use crate::attachable::{Attachable, FromAttachment};
 use crate::config::RichTextConfig;
 use crate::editor::Editor;
+use crate::encryption::Cipher;
 use crate::registry::{Custom, Model, Registry};
+
+laravel::db::migrations!(fn migrations = "database/migrations");
 
 /// Registers rich text with a Laravel application.
 ///
@@ -30,6 +33,7 @@ use crate::registry::{Custom, Model, Registry};
 #[derive(Default)]
 pub struct RichTextServiceProvider {
     registry: Registry,
+    without_migrations: bool,
 }
 
 impl RichTextServiceProvider {
@@ -69,6 +73,21 @@ impl RichTextServiceProvider {
         self
     }
 
+    /// Changes how [`EncryptedContent`](crate::EncryptedContent) is encrypted. It uses the
+    /// application's key by default.
+    #[must_use]
+    pub fn encrypt_using(mut self, cipher: impl Cipher) -> Self {
+        self.registry.cipher = Arc::new(cipher);
+        self
+    }
+
+    /// Leaves the `rich_texts` table to the application's own migrations.
+    #[must_use]
+    pub fn without_migrations(mut self) -> Self {
+        self.without_migrations = true;
+        self
+    }
+
     /// Registers an editor. `RICH_TEXT_EDITOR` picks the one to use by its name.
     #[must_use]
     pub fn editor(mut self, editor: impl Editor) -> Self {
@@ -89,6 +108,10 @@ impl ServiceProvider for RichTextServiceProvider {
         GlobalIdServiceProvider.register(app);
 
         app.views().namespace("rich-text", laravel::embed!("resources/views"));
+
+        if !self.without_migrations {
+            app.migrations().add(migrations());
+        }
     }
 
     async fn boot(&self, app: &Container) -> laravel::Result<()> {

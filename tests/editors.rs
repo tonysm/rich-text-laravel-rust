@@ -1,6 +1,6 @@
 mod common;
 
-use common::{configure, create};
+use common::{configure, configure_with, create};
 use laravel::Application;
 use laravel::model::{create, model, update};
 use rich_text::editor::{Lexxy, Trix};
@@ -32,10 +32,7 @@ impl Editor for TestEditor {
 }
 
 fn with_test_editor() -> Application {
-    configure()
-        .with_providers(|providers| {
-            providers.add(RichTextServiceProvider::new().editor(TestEditor));
-        })
+    configure_with(RichTextServiceProvider::new().editor(TestEditor))
         .with_env("RICH_TEXT_EDITOR", "test")
         .create()
 }

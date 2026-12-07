@@ -12,9 +12,14 @@ pub fn without_providers() -> ApplicationBuilder {
         .refresh_database()
 }
 
+#[allow(dead_code)]
 pub fn configure() -> ApplicationBuilder {
+    configure_with(RichTextServiceProvider::new())
+}
+
+pub fn configure_with(provider: RichTextServiceProvider) -> ApplicationBuilder {
     without_providers().with_providers(|providers| {
-        providers.add(RichTextServiceProvider::new());
+        providers.add(provider);
     })
 }
 

@@ -2,7 +2,7 @@ mod common;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use common::{configure, without_providers};
+use common::{configure, configure_with, without_providers};
 use globalid::{GlobalId, GlobalIdServiceProvider, GlobalIdentification, Locator, Locators};
 use laravel::Application;
 use laravel::model::{create, model};
@@ -74,16 +74,13 @@ impl FromAttachment for Embed {
 }
 
 fn create() -> Application {
-    configure()
-        .with_providers(|providers| {
-            providers.add(
-                RichTextServiceProvider::new()
-                    .attachable::<User>()
-                    .attachable::<Team>()
-                    .custom_attachable::<Embed>(),
-            );
-        })
-        .create()
+    configure_with(
+        RichTextServiceProvider::new()
+            .attachable::<User>()
+            .attachable::<Team>()
+            .custom_attachable::<Embed>(),
+    )
+    .create()
 }
 
 fn attach(sgid: &str) -> String {

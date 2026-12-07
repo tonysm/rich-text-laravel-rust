@@ -2976,11 +2976,21 @@ dependencies = [
  "dom_query",
  "globalid-laravel",
  "laravel-rust",
+ "rich-text-laravel-macros",
  "serde_json",
  "thiserror",
  "tokio",
  "tracing",
  "url",
+]
+
+[[package]]
+name = "rich-text-laravel-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]

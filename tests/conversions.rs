@@ -1,6 +1,6 @@
 mod common;
 
-use common::configure;
+use common::configure_with;
 use laravel::Application;
 use laravel::model::{create, model};
 use laravel::view::Html;
@@ -27,11 +27,7 @@ impl Attachable for User {
 }
 
 fn create() -> Application {
-    configure()
-        .with_providers(|providers| {
-            providers.add(RichTextServiceProvider::new().attachable::<User>());
-        })
-        .create()
+    configure_with(RichTextServiceProvider::new().attachable::<User>()).create()
 }
 
 async fn plain_text(html: &str) -> String {
