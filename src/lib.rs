@@ -91,3 +91,18 @@ pub use crate::provider::RichTextServiceProvider;
 /// migration for the `rich_texts` table, name the model in the field, and call
 /// [`RichTextServiceProvider::without_migrations`].
 pub use rich_text_laravel_macros::has_rich_text;
+
+/// Tests the examples in the documentation.
+#[cfg(doctest)]
+mod documentation {
+    #[doc = include_str!("../README.md")]
+    mod readme {}
+    #[doc = include_str!("../docs/documents.md")]
+    mod documents {}
+    #[doc = include_str!("../docs/attachments.md")]
+    mod attachments {}
+    #[doc = include_str!("../docs/editors.md")]
+    mod editors {}
+    #[doc = include_str!("../docs/php.md")]
+    mod php {}
+}
