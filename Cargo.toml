@@ -24,10 +24,12 @@ name = "rich_text"
 [dependencies]
 laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
 globalid-laravel = "0.1"
+ammonia = "4.2"
 dom_query = { version = "0.30", default-features = false, features = ["atomic"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 thiserror = "2"
 tracing = "0.1"
+url = "2"
 
 [dev-dependencies]
 laravel-rust = { version = "0.2", default-features = false, features = ["database-sqlite", "minijinja"] }

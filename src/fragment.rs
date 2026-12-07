@@ -1,5 +1,6 @@
 //! Parsed HTML. The parser stays private to this module.
 
+use std::convert::Infallible;
 use std::fmt;
 
 use dom_query::{Document, NodeRef};
@@ -55,6 +56,18 @@ impl Fragment {
     /// Panics when the selector isn't valid.
     #[must_use]
     pub fn replace(self, selector: &str, mut with: impl FnMut(&Element<'_>) -> Replace) -> Self {
+        match self.try_replace(selector, |element| Ok::<_, Infallible>(with(element))) {
+            Ok(fragment) => fragment,
+            Err(never) => match never {},
+        }
+    }
+
+    /// Replaces elements like [`replace`](Self::replace), and stops at the first error.
+    pub(crate) fn try_replace<E>(
+        self,
+        selector: &str,
+        mut with: impl FnMut(&Element<'_>) -> Result<Replace, E>,
+    ) -> Result<Self, E> {
         let mut replaced = Vec::new();
 
         for element in self.find_all(selector) {
@@ -67,7 +80,7 @@ impl Fragment {
                 continue;
             }
 
-            match with(&element) {
+            match with(&element)? {
                 Replace::Keep => continue,
                 Replace::Html(html) => element.0.before_html(html),
                 Replace::Text(text) => element.0.before_html(escape(&text)),
@@ -77,7 +90,7 @@ impl Fragment {
             replaced.push(element.0.id);
         }
 
-        self
+        Ok(self)
     }
 }
 

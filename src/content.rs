@@ -208,7 +208,7 @@ fn normalize_galleries(fragment: Fragment, tag: &str) -> Fragment {
 }
 
 /// Whether a `div` holds more than one attachment presented as a gallery, and nothing else.
-fn is_gallery(element: &Element<'_>, tag: &str) -> bool {
+pub(crate) fn is_gallery(element: &Element<'_>, tag: &str) -> bool {
     element.only_elements().is_some_and(|elements| {
         elements.len() > 1
             && elements

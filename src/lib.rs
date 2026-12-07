@@ -17,6 +17,8 @@
 
 #![warn(missing_docs)]
 
+pub use ammonia;
+
 pub mod attachable;
 mod attachment;
 mod config;
@@ -26,7 +28,9 @@ mod error;
 mod fragment;
 mod provider;
 mod registry;
+mod render;
 mod resolve;
+mod sanitize;
 
 pub use crate::attachable::{Attachable, AttachableModel, FromAttachment, RenderOptions};
 pub use crate::attachment::{Attachment, AttachmentAttributes, AttachmentGallery};

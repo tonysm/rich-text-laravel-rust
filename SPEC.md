@@ -224,8 +224,8 @@ pub trait Editor: Send + Sync + 'static {
 - `Lexxy` and `Trix` are implementations like any other. Applications register theirs with `.editor(..)`.
 - `to_canonical` of **every** editor runs on save, so each must leave alone the markup it doesn't recognize.
 - The configured editor only picks `to_editable`, the input, and the wrapper class.
-- `to_editor_html` resolves attachables, sanitizes ([§9](#9-sanitization)), sets each attachment's `content` from its
-  attachable's `editor_content`, and then calls `to_editable`. Lexxy's JSON-encodes `content` on attachments without a
+- `to_editor_html` sanitizes ([§9](#9-sanitization)), resolves attachables, sets each attachment's `content` from its
+  attachable's `editor_content` unless it has a `url`, and then calls `to_editable`. Lexxy's JSON-encodes `content` on attachments without a
   `url`. Trix's builds the `figure` with `data-trix-attachment` and `data-trix-attributes`.
 
 ---
@@ -299,8 +299,8 @@ pub async fn show(post: Post) -> laravel::Result<View> {
 }
 ```
 
-1. Resolve the attachables ([§7.3](#73-resolving)).
-2. Sanitize the document, with its attachment tags ([§9](#9-sanitization)).
+1. Sanitize the document, with its attachment tags ([§9](#9-sanitization)).
+2. Resolve the attachables ([§7.3](#73-resolving)), from attributes that are clean by now.
 3. Replace galleries, then the remaining attachments, with their attachables' HTML.
 4. Wrap it in `<div class="{editor}-content">`.
 
