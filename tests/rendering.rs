@@ -269,3 +269,15 @@ fn handlers_can_await_rendering() {
     assert_send(content.render());
     assert_send(content.to_editor_html());
 }
+
+#[laravel::test(app = create)]
+async fn images_keep_their_alt_text() -> laravel::Result<()> {
+    let html = r#"<rich-text-attachment content-type="image/png" url="/a.png" alt="A &quot;cat&quot;"></rich-text-attachment>"#;
+    let content = Content::new(html);
+
+    assert!(render(content.as_str()).await.contains(r#"alt="A &quot;cat&quot;""#));
+    assert_eq!(Content::new(&content.to_editor_html().await?), content);
+    assert_eq!(content.to_markdown().await?, "![A \"cat\"](/a.png)");
+
+    Ok(())
+}

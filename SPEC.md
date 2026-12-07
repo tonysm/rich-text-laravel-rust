@@ -130,7 +130,7 @@ The canonical document is what's stored: HTML in which every attachment is an at
 ```
 
 - **Attributes:** `sgid`, `content-type`, `url`, `href`, `filename`, `filesize`, `width`, `height`, `previewable`,
-  `presentation`, `caption`, `content`.
+  `presentation`, `alt`, `caption`, `content`.
 - **SGIDs** are signed for the purpose `rich-text-laravel` and never expire, as in PHP.
 - **`content`** is read in both formats PHP stored: raw HTML (from Trix) and HTML encoded as a JSON string (from Lexxy).
   A value that parses as a JSON string is the second.
