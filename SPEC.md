@@ -485,6 +485,21 @@ The script is JavaScript in TypeScript applications too, because neither editor 
 It's safe to run twice, doesn't replace files without `--force`, and is only registered in the `local` and `testing`
 environments. It follows `stimulus:install`.
 
+### 13.4 `rich-text:skills`
+
+Publishes [Agent Skills](https://agentskills.io) to the application's `.agents/skills/`, as `turbo:skills` does.
+
+- `app-skills/` holds two: `rich-text-basics` and `rich-text-attachables`. Each is a `SKILL.md` with the rules and
+  pitfalls that agents need.
+- For the rest, they point to `docs/` in the installed crate, so there's one copy, and it matches the crate's version.
+  `docs-path.mjs` prints where it is. It's a Node script, as in Laravel's skeleton.
+- The package owns the files, which have a "Managed by rich-text-laravel" comment. Every run rewrites them, and removes
+  the `rich-text-*` skills with that comment that aren't shipped anymore.
+- `app-skills/guideline.md` goes between `<!-- rich-text-laravel -->` and `<!-- /rich-text-laravel -->` in `AGENTS.md`.
+  Without an `AGENTS.md`, the command warns.
+- It's only registered in the `local` and `testing` environments. `rich-text:install` runs it, unless
+  `--without-skills`.
+
 ---
 
 ## 14. Testing

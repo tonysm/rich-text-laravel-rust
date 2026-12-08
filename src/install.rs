@@ -9,7 +9,7 @@ use laravel::process::Process;
 
 use crate::config::RichTextConfig;
 
-/// Install a rich text editor: its npm package, and the JavaScript and styles that start it.
+/// Install a rich text editor: its npm package, and the JavaScript and styles that start it, and the agent skills.
 #[derive(clap::Parser)]
 #[command(name = "rich-text:install")]
 pub(crate) struct Install {
@@ -22,6 +22,9 @@ pub(crate) struct Install {
     /// Don't install the npm package.
     #[arg(long)]
     no_install: bool,
+    /// Don't publish the agent skills.
+    #[arg(long)]
+    without_skills: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
@@ -110,6 +113,10 @@ impl Install {
                     console.info(format!("Updated {}", show(&file)));
                 }
             }
+        }
+
+        if !self.without_skills {
+            crate::skills::publish(&base, console)?;
         }
 
         if !self.no_install {

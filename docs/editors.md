@@ -68,6 +68,7 @@ Changing the tag doesn't change the documents that are stored. With Lexxy, also 
 | `--editor=lexxy`, `--editor=trix` | The editor to install, instead of the one that's configured |
 | `--force` | Replace `resources/js/libs/{lexxy,trix}.js` if it exists |
 | `--no-install` | Don't install the npm package |
+| `--without-skills` | Don't publish the [agent skills](../README.md#agent-skills) |
 
 The command is only available in the `local` and `testing` environments.
 
