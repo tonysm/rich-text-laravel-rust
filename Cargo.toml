@@ -1,6 +1,6 @@
 [package]
 name = "rich-text-laravel"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 description = "Rich text for Laravel Rust: Lexxy and Trix content, with attachments"
@@ -25,7 +25,7 @@ members = ["macros"]
 [dependencies]
 laravel-rust = { version = "0.2", default-features = false, features = ["database"] }
 globalid-laravel = "0.1"
-rich-text-laravel-macros = { path = "macros", version = "=0.1.0" }
+rich-text-laravel-macros = { path = "macros", version = "=0.1.1" }
 ammonia = "4.2"
 dom_query = { version = "0.30", default-features = false, features = ["atomic"] }
 serde_json = { version = "1", features = ["preserve_order"] }

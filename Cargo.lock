@@ -2970,7 +2970,7 @@ dependencies = [
 
 [[package]]
 name = "rich-text-laravel"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ammonia",
  "dom_query",
@@ -2986,7 +2986,7 @@ dependencies = [
 
 [[package]]
 name = "rich-text-laravel-macros"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proc-macro2",
  "quote",
