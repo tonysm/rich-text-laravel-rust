@@ -1,7 +1,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use globalid::Locate;
+use globalid::{GlobalIdServiceProvider, Locate};
 use laravel::config::{Config, Env};
 use laravel::container::{Container, Registrar};
 use laravel::foundation::ServiceProvider;
@@ -19,10 +19,12 @@ use crate::registry::{Custom, Model, Registry};
 ///
 /// Application::configure()
 ///     .with_providers(|providers| {
-///         providers.add(globalid::GlobalIdServiceProvider);
 ///         providers.add(RichTextServiceProvider::new());
 ///     });
 /// ```
+///
+/// It also registers what [`GlobalIdServiceProvider`] does, so the application doesn't have to add that
+/// provider. It may, in any order.
 ///
 /// The application won't boot when the [configuration](RichTextConfig) isn't valid.
 #[derive(Default)]
@@ -62,15 +64,21 @@ impl RichTextServiceProvider {
 
 impl ServiceProvider for RichTextServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
+        GlobalIdServiceProvider.config(config, env);
+
         config.discover(env!("CARGO_CRATE_NAME"), env);
         config.set(self.registry.clone());
     }
 
     fn register(&self, app: &mut Registrar) {
+        GlobalIdServiceProvider.register(app);
+
         app.views().namespace("rich-text", laravel::embed!("resources/views"));
     }
 
     async fn boot(&self, app: &Container) -> laravel::Result<()> {
+        GlobalIdServiceProvider.boot(app).await?;
+
         let config = app.config().section::<RichTextConfig>();
 
         config.validate()?;

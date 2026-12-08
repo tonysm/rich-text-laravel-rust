@@ -11,7 +11,6 @@
 //!
 //! Application::configure()
 //!     .with_providers(|providers| {
-//!         providers.add(globalid::GlobalIdServiceProvider);
 //!         providers.add(RichTextServiceProvider::new());
 //!     });
 //! ```

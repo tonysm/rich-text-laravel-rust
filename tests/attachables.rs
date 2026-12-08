@@ -2,8 +2,8 @@ mod common;
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use common::configure;
-use globalid::GlobalIdentification;
+use common::{configure, without_providers};
+use globalid::{GlobalId, GlobalIdServiceProvider, GlobalIdentification, Locator, Locators};
 use laravel::Application;
 use laravel::model::{create, model};
 use laravel::str::Uuid;
@@ -278,4 +278,45 @@ fn handlers_can_await_attachments() {
     assert_send(content.attachments());
     assert_send(content.attachables_of::<User>());
     assert_send(content.galleries());
+}
+
+struct Elsewhere;
+
+impl Locator<User> for Elsewhere {
+    async fn locate(&self, _: &GlobalId) -> laravel::Result<Option<User>> {
+        Ok(Some(create!(User { name: "Elsewhere" }).await?))
+    }
+}
+
+fn with_global_id() -> Application {
+    without_providers()
+        .with_providers(|providers| {
+            providers.add(GlobalIdServiceProvider);
+            providers.add(RichTextServiceProvider::new().attachable::<User>());
+            providers.add(GlobalIdServiceProvider);
+        })
+        .with_services(|app| {
+            app.instance(Locators::new().add::<User>("elsewhere", Elsewhere));
+        })
+        .create()
+}
+
+#[laravel::test(app = with_global_id)]
+async fn applications_may_also_register_global_id() -> laravel::Result<()> {
+    let user = create!(User { name: "Ana" }).await?;
+    let content = Content::from_canonical(attach(&user.to_rich_text_sgid()));
+
+    assert_eq!(content.attachables_of::<User>().await?[0].name, "Ana!");
+
+    let elsewhere = user.to_global_id().with_app("elsewhere").unwrap();
+    assert_eq!(elsewhere.locate::<User>().await?.unwrap().name, "Elsewhere");
+
+    Ok(())
+}
+
+#[tokio::test]
+async fn the_global_id_app_name_is_validated() {
+    let app = configure().with_env("GLOBALID_APP_NAME", "!!!").create();
+
+    assert!(app.boot().await.is_err());
 }
