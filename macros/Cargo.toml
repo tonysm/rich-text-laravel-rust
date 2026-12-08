@@ -16,4 +16,4 @@ all = { level = "warn", priority = -1 }
 [dependencies]
 proc-macro2 = "1"
 quote = "1"
-syn = { version = "2", default-features = false, features = ["full", "parsing", "proc-macro", "printing"] }
+syn = { version = "2", default-features = false, features = ["clone-impls", "full", "parsing", "printing", "proc-macro"] }
