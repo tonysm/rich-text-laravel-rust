@@ -36,6 +36,7 @@ mod registry;
 mod render;
 mod resolve;
 mod sanitize;
+mod skills;
 
 pub use crate::attachable::{Attachable, AttachableModel, FromAttachment, RenderOptions};
 pub use crate::attachment::{Attachment, AttachmentAttributes, AttachmentGallery};
@@ -103,6 +104,8 @@ mod documentation {
     mod attachments {}
     #[doc = include_str!("../docs/editors.md")]
     mod editors {}
+    #[doc = include_str!("../docs/testing.md")]
+    mod testing {}
     #[doc = include_str!("../docs/php.md")]
     mod php {}
 }

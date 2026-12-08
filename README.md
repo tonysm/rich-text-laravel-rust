@@ -114,11 +114,27 @@ pub async fn show(mut post: Post) -> laravel::Result<View> {
 > [!WARNING]
 > Limit the size of the documents you accept, as `max_length` does here. Parsing HTML that's nested very deeply is slow.
 
+## Agent skills
+
+`rich-text:install` also publishes two [Agent Skills](https://agentskills.io) to `.agents/skills/`: `rich-text-basics`, for
+storing and rendering documents, and `rich-text-attachables`, for mentions, uploads and other attachments. It adds a
+section to your `AGENTS.md` that tells agents when to use them.
+
+After updating the package, update them too:
+
+```shell
+laravel rich-text:skills
+```
+
+The package manages these files, so add your own notes to a skill of yours. To not publish them, pass `--without-skills`
+to `rich-text:install`.
+
 ## Documentation
 
 - [Documents](docs/documents.md): storing, rendering, sanitizing, converting and encrypting them
 - [Attachments](docs/attachments.md): mentions, uploads, galleries and other attachables
 - [Editors](docs/editors.md): the input, the styles, configuration and your own editors
+- [Testing](docs/testing.md)
 - [Coming from PHP](docs/php.md)
 
 ## License

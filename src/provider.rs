@@ -14,6 +14,7 @@ use crate::editor::Editor;
 use crate::encryption::Cipher;
 use crate::install::Install;
 use crate::registry::{Custom, Model, Registry};
+use crate::skills::Skills;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -129,6 +130,7 @@ impl ServiceProvider for RichTextServiceProvider {
 
         if matches!(app.config().app.env, Environment::Local | Environment::Testing) {
             app.commands().add::<Install>();
+            app.commands().add::<Skills>();
         }
 
         if !self.without_migrations {
