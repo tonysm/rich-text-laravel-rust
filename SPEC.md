@@ -79,7 +79,6 @@ or more sections. Signatures are the intended shape and may gain bounds or lifet
 ```rust
 Application::configure()
     .with_providers(|providers| {
-        providers.add(globalid::GlobalIdServiceProvider);
         providers.add(
             RichTextServiceProvider::new()
                 .attachable::<User>()
@@ -87,6 +86,11 @@ Application::configure()
         );
     });
 ```
+
+The provider also runs `GlobalIdServiceProvider`'s hooks, so it's the only one that applications have to add. They may
+add `GlobalIdServiceProvider` as well, in any order. An application's own `Locators`, from `with_services` or from a
+provider added after this one, replace the empty ones. Every model is locatable, so an attachable model needs nothing
+from `globalid`.
 
 | Method | Section |
 | --- | --- |
