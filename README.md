@@ -12,10 +12,10 @@ Rich text for [Laravel Rust](https://laravel.com/rust), with the [Lexxy](https:/
 ## Installation
 
 ```shell
-cargo add rich-text-laravel globalid-laravel
+cargo add rich-text-laravel
 ```
 
-Register the service providers in `src/app.rs`:
+Register the service provider in `src/app.rs`:
 
 ```rust,no_run
 use laravel::Application;
@@ -23,7 +23,6 @@ use rich_text::RichTextServiceProvider;
 
 Application::configure()
     .with_providers(|providers| {
-        providers.add(globalid::GlobalIdServiceProvider);
         providers.add(RichTextServiceProvider::new());
     });
 ```
